@@ -1,0 +1,216 @@
+@page "/journalentry"
+@inject IJSRuntime JS
+
+<button class="btn btn-secondary mb-3" @onclick="ToggleTheme">
+    @(IsDarkMode ? "Switch to Light Mode" : "Switch to Dark Mode")
+</button>
+
+<h3>Journal Entry</h3>
+
+<p>Write one journal entry per day.</p>
+
+<div class="journal-form">
+
+    <label>Title:</label>
+    <InputText @bind-Value="NewEntryTitle" class="form-control" />
+
+    <label>Date:</label>
+    <InputDate @bind-Value="NewEntryDate" class="form-control" />
+
+    <label>Primary Mood:</label>
+    <InputSelect @bind-Value="NewEntryPrimaryMood" class="form-control">
+        @foreach (var mood in MoodOptions)
+        {
+            <option value="@mood">@mood</option>
+        }
+    </InputSelect>
+
+    <label>Secondary Moods :</label>
+    @foreach (var mood in MoodOptions)
+    {
+        <div>
+            <input type="checkbox"
+                   @onchange="e => ToggleSecondaryMood(e, mood)"
+                   checked="@NewEntrySecondaryMoods.Contains(mood)" />
+            <label>@mood</label>
+        </div>
+    }
+
+    <label>Tags:</label>
+    <div class="d-flex flex-wrap gap-3">
+        @foreach (var tag in PredefinedTags)
+        {
+            <div>
+                <input type="checkbox"
+                       @onchange="e => ToggleTag(e, tag)"
+                       checked="@NewEntryTags.Contains(tag)" />
+                <label class="ms-1">@tag</label>
+            </div>
+        }
+    </div>
+
+    <InputText @bind-Value="CustomTag" class="form-control mt-2" placeholder="Add custom tag" />
+    <button type="button"
+            class="btn btn-sm btn-outline-primary mt-1"
+            @onclick="AddCustomTag">
+        Add Tag
+    </button>
+
+    <label class="mt-2">Entry:</label>
+    <textarea @bind="NewEntryContent" class="form-control"></textarea>
+
+    <button class="btn btn-primary mt-3" @onclick="SaveEntry">Save</button>
+</div>
+
+@if (!string.IsNullOrEmpty(Message))
+{
+    <p class="text-success mt-2">@Message</p>
+}
+
+@if (TodayEntry != null)
+{
+    <div class="today-entry border p-2 mt-3">
+        <h5>@TodayEntry.Title <small class="text-muted">@TodayEntry.Date.ToShortDateString()</small></h5>
+        <p><strong>Primary Mood:</strong> @TodayEntry.PrimaryMood</p>
+        <p><strong>Secondary Moods:</strong> @string.Join(", ", TodayEntry.SecondaryMoods)</p>
+        <p><strong>Tags:</strong> @string.Join(", ", TodayEntry.Tags)</p>
+        <p>@TodayEntry.Content</p>
+        <button class="btn btn-sm btn-warning" @onclick="EditEntry">Edit</button>
+        <button class="btn btn-sm btn-danger" @onclick="DeleteEntry">Delete</button>
+    </div>
+}
+
+@code {
+
+    private string Message = "";
+    private JournalEntryModel TodayEntry = null;
+
+    private List<string> MoodOptions = new List<string>
+    {
+        "Happy", "Sad", "Excited", "Anxious", "Calm"
+    };
+
+    private List<string> PredefinedTags = new List<string>
+    {
+        "Work","Career","Studies","Family","Friends","Relationships","Health","Fitness",
+        "Personal Growth","Self-care","Hobbies","Travel","Nature","Finance","Spirituality",
+        "Birthday","Holiday","Vacation","Celebration","Exercise","Reading","Writing",
+        "Cooking","Meditation","Yoga","Music","Shopping","Parenting","Projects",
+        "Planning","Reflection"
+    };
+
+    private string NewEntryTitle = "";
+    private DateTime NewEntryDate = DateTime.Today;
+    private string NewEntryPrimaryMood = "Happy";
+    private List<string> NewEntrySecondaryMoods = new List<string>();
+    private List<string> NewEntryTags = new List<string>();
+    private string CustomTag = "";
+    private string NewEntryContent = "";
+
+    private void ToggleSecondaryMood(ChangeEventArgs e, string mood)
+    {
+        bool isChecked = (bool)e.Value;
+        if (isChecked && !NewEntrySecondaryMoods.Contains(mood))
+            NewEntrySecondaryMoods.Add(mood);
+        else
+            NewEntrySecondaryMoods.Remove(mood);
+    }
+
+    private void ToggleTag(ChangeEventArgs e, string tag)
+    {
+        bool isChecked = (bool)e.Value;
+        if (isChecked && !NewEntryTags.Contains(tag))
+            NewEntryTags.Add(tag);
+        else
+            NewEntryTags.Remove(tag);
+    }
+
+    private void AddCustomTag()
+    {
+        if (string.IsNullOrWhiteSpace(CustomTag)) return;
+
+        var tag = CustomTag.Trim();
+
+        if (!PredefinedTags.Any(t => t.Equals(tag, StringComparison.OrdinalIgnoreCase)))
+            PredefinedTags.Add(tag);
+
+        if (!NewEntryTags.Contains(tag))
+            NewEntryTags.Add(tag);
+
+        CustomTag = "";
+    }
+
+
+    private void SaveEntry()
+    {
+        if (string.IsNullOrWhiteSpace(NewEntryTitle))
+        {
+            Message = "Title cannot be empty.";
+            return;
+        }
+
+        if (NewEntrySecondaryMoods.Count < 2 || NewEntrySecondaryMoods.Count > 5)
+        {
+            Message = "Select 2–5 secondary moods.";
+            return;
+        }
+
+        TodayEntry = new JournalEntryModel
+        {
+            Title = NewEntryTitle,
+            Date = NewEntryDate,
+            PrimaryMood = NewEntryPrimaryMood,
+            SecondaryMoods = new List<string>(NewEntrySecondaryMoods),
+            Tags = new List<string>(NewEntryTags),
+            Content = NewEntryContent
+        };
+
+        Message = "Journal saved!";
+    }
+
+    private void EditEntry()
+    {
+        if (TodayEntry == null) return;
+
+        NewEntryTitle = TodayEntry.Title;
+        NewEntryDate = TodayEntry.Date;
+        NewEntryPrimaryMood = TodayEntry.PrimaryMood;
+        NewEntrySecondaryMoods = new List<string>(TodayEntry.SecondaryMoods);
+        NewEntryTags = new List<string>(TodayEntry.Tags);
+        NewEntryContent = TodayEntry.Content;
+
+        Message = "";
+    }
+
+    private void DeleteEntry()
+    {
+        TodayEntry = null;
+
+        NewEntryTitle = "";
+        NewEntryDate = DateTime.Today;
+        NewEntryPrimaryMood = MoodOptions[0];
+        NewEntrySecondaryMoods.Clear();
+        NewEntryTags.Clear();
+        NewEntryContent = "";
+
+        Message = "Journal entry deleted.";
+    }
+
+    public class JournalEntryModel
+    {
+        public string Title { get; set; } = "";
+        public DateTime Date { get; set; }
+        public string PrimaryMood { get; set; } = "";
+        public List<string> SecondaryMoods { get; set; } = new List<string>();
+        public List<string> Tags { get; set; } = new List<string>();
+        public string Content { get; set; } = "";
+    }
+
+    private bool IsDarkMode = false;
+
+    private async Task ToggleTheme()
+    {
+        IsDarkMode = !IsDarkMode;
+        await JS.InvokeVoidAsync("setBodyClass", IsDarkMode ? "dark-mode" : "light-mode");
+    }
+}

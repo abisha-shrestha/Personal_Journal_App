@@ -1,0 +1,42 @@
+# Build results
+bin/
+obj/
+
+# Rider / VS Code / Visual Studio
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# NuGet
+*.nupkg
+*.snupkg
+project.lock.json
+project.assets.json
+*.nuget.cache
+*.nuget.props
+*.nuget.targets
+
+# Mac / OS
+.DS_Store
+
+# Logs
+*.log
+
+# Android
+*.apk
+*.aab
+*.keystore
+
+# iOS
+*.app
+*.ipa
+*.dSYM.zip
+*.dSYM
+
+# Windows
+*.appx
+*.appxbundle
+*.msix
+*.msixbundle
