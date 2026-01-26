@@ -1,5 +1,7 @@
 ﻿using Microsoft.Extensions.Logging;
-
+using Microsoft.EntityFrameworkCore;
+using PersonalJournalAppApp.Data;
+using PersonalJournalAppApp.Services;
 
 namespace PersonalJournalAppApp;
 
@@ -16,6 +18,10 @@ public static class MauiProgram
 			});
 
 		builder.Services.AddMauiBlazorWebView();
+		builder.Services.AddScoped<JournalService>();
+		builder.Services.AddScoped<AuthService>();
+		// builder.Services.AddDbContext<AppDbContext>();
+
 
 #if DEBUG
 		builder.Services.AddBlazorWebViewDeveloperTools();

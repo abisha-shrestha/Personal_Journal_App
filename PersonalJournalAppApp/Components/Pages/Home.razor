@@ -1,5 +1,29 @@
 ﻿@page "/"
 
-<h1>Hello, world!</h1>
+@using PersonalJournalAppApp.Services
+@using PersonalJournalAppApp.Models
 
-Welcome to your new app.
+@inject JournalService JournalService
+
+<h3>New Journal Entry</h3>
+
+<textarea @bind="content"></textarea>
+<br />
+<button @onclick="Save">Save</button>
+
+<ul>
+    @foreach (var entry in JournalService.GetEntries())
+    {
+        <li>@entry.Content (@entry.CreatedAt)</li>
+    }
+</ul>
+
+@code {
+    string content = "";
+
+    void Save()
+    {
+        JournalService.AddEntry(content);
+        content = "";
+    }
+}
