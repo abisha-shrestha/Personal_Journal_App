@@ -1,5 +1,6 @@
 ﻿using Microsoft.Extensions.Logging;
 
+
 namespace PersonalJournalAppApp;
 
 public static class MauiProgram

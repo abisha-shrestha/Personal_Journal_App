@@ -1,4 +1,4 @@
-@page "/journalentry"
+@* @page "/journalentry"
 @inject IJSRuntime JS
 
 <button class="btn btn-secondary mb-3" @onclick="ToggleTheme">
@@ -149,11 +149,7 @@
             return;
         }
 
-        if (NewEntrySecondaryMoods.Count < 2 || NewEntrySecondaryMoods.Count > 5)
-        {
-            Message = "Select 2–5 secondary moods.";
-            return;
-        }
+        
 
         TodayEntry = new JournalEntryModel
         {
@@ -213,4 +209,4 @@
         IsDarkMode = !IsDarkMode;
         await JS.InvokeVoidAsync("setBodyClass", IsDarkMode ? "dark-mode" : "light-mode");
     }
-}
+} *@
